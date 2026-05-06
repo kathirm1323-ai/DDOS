@@ -1,0 +1,259 @@
+{% extends "layout.html" %}
+
+{% block extra_css %}
+/* Stat Cards */
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+
+.stat-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 1.3rem 1.5rem;
+}
+
+.stat-card .label { font-size: 0.72rem; color: #a1a1aa; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.stat-card .value { font-size: 2rem; font-weight: 800; margin: 0.2rem 0; }
+.stat-card .sub { font-size: 0.72rem; color: #71717a; }
+.stat-card.blue .value { color: #d4af37; }
+.stat-card.red .value { color: #f87171; }
+
+/* Two Column */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+/* Panel */
+.panel {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 1.5rem;
+}
+
+.panel-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 1.2rem; }
+
+/* Form */
+.form-group { margin-bottom: 1rem; }
+.form-label { display: block; font-size: 0.78rem; font-weight: 600; color: #94a3b8; margin-bottom: 0.35rem; }
+
+.form-input {
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 8px;
+    color: #f1f5f9;
+    font-family: inherit;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+.form-input:focus { border-color: #d4af37; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+
+/* Presets */
+.presets { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+
+.preset-btn {
+    flex: 1;
+    padding: 0.6rem;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.preset-green { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); color: #34d399; }
+.preset-green:hover { background: rgba(16,185,129,0.15); }
+.preset-red { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); color: #f87171; }
+.preset-red:hover { background: rgba(239,68,68,0.15); }
+
+/* Submit Button */
+.btn-submit {
+    width: 100%;
+    padding: 0.75rem;
+    background: linear-gradient(135deg, #d4af37, #b48c22);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn-submit:hover { opacity: 0.9; }
+
+/* Alert */
+.alert { display: none; padding: 0.8rem 1rem; border-radius: 10px; font-size: 0.85rem; font-weight: 600; margin-top: 1rem; }
+.alert.show { display: block; }
+.alert.danger { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); color: #f87171; }
+.alert.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); color: #34d399; }
+
+/* Table */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.07em;
+    color: #64748b; font-weight: 700; padding: 0.7rem 0.8rem;
+    border-bottom: 1px solid rgba(255,255,255,0.07); text-align: left;
+}
+.data-table td { padding: 0.7rem 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
+.ip-cell { font-family: monospace; color: #f87171; font-weight: 600; }
+
+.badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 99px; font-size: 0.68rem; font-weight: 700; }
+.badge-red { background: rgba(239,68,68,0.12); color: #f87171; }
+
+.btn-sm {
+    padding: 0.3rem 0.7rem;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.2);
+    color: #34d399;
+    transition: all 0.2s;
+}
+.btn-sm:hover { background: rgba(16,185,129,0.2); }
+
+.btn-reset {
+    padding: 0.3rem 0.7rem; border-radius: 6px; font-family: inherit;
+    font-size: 0.75rem; font-weight: 600; cursor: pointer;
+    background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); color: #f87171;
+}
+.btn-reset:hover { background: rgba(239,68,68,0.2); }
+
+.empty-msg { text-align: center; padding: 2rem; color: #64748b; font-size: 0.85rem; }
+
+@media (max-width: 768px) { .grid-2, .stats { grid-template-columns: 1fr; } }
+{% endblock %}
+
+{% block content %}
+<!-- Stats -->
+<div class="stats">
+    <div class="stat-card blue">
+        <div class="label">System Status</div>
+        <div class="value" id="system-status">Active</div>
+        <div class="sub">ML Firewall operational</div>
+    </div>
+    <div class="stat-card red">
+        <div class="label">Blocked IPs</div>
+        <div class="value" id="blocked-count">{{ blocked_ips|length }}</div>
+        <div class="sub">Threats blocked</div>
+    </div>
+</div>
+
+<!-- Main Grid -->
+<div class="grid-2">
+    <!-- Simulate Traffic -->
+    <div class="panel">
+        <div class="panel-title">Simulate Traffic</div>
+
+        <form id="sim-form">
+            <div class="form-group">
+                <label class="form-label">Source IP</label>
+                <input type="text" class="form-input" id="source_ip" value="192.168.1.50">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Flow Packets/s</label>
+                    <input type="number" class="form-input" id="flow_packets_s" value="10">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Flow Bytes/s</label>
+                    <input type="number" class="form-input" id="flow_bytes_s" value="100">
+                </div>
+            </div>
+
+            <div class="form-label">Preset</div>
+            <div class="presets">
+                <button type="button" class="preset-btn preset-green" onclick="setPreset('normal')">Normal</button>
+                <button type="button" class="preset-btn preset-red" onclick="setPreset('attack')">DDoS Attack</button>
+            </div>
+
+            <button type="submit" class="btn-submit">Analyze Traffic</button>
+        </form>
+
+        <div class="alert" id="result-alert"></div>
+    </div>
+
+    <!-- Blocked IPs -->
+    <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+            <div class="panel-title" style="margin-bottom:0;">Blocked IPs</div>
+            <button class="btn-reset" onclick="resetAllIPs()">Reset All</button>
+        </div>
+
+        <table class="data-table">
+            <thead><tr><th>IP Address</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="blocked-table-body">
+                {% for ip, details in blocked_ips.items() %}
+                <tr>
+                    <td class="ip-cell">{{ ip }}</td>
+                    <td style="color:#94a3b8;">{{ details.reason }}</td>
+                    <td><span class="badge badge-red">{{ details.status }}</span></td>
+                    <td><button class="btn-sm" onclick="unblockIP('{{ ip }}')">Unblock</button></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4"><div class="empty-msg">No IPs blocked. System is clean.</div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function setPreset(type) {
+        if (type === 'normal') {
+            document.getElementById('flow_packets_s').value = 50;
+            document.getElementById('flow_bytes_s').value = 5000;
+        } else {
+            document.getElementById('flow_packets_s').value = 50000;
+            document.getElementById('flow_bytes_s').value = 100000000;
+        }
+    }
+
+    document.getElementById('sim-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = {
+            source_ip: document.getElementById('source_ip').value,
+            flow_packets_s: document.getElementById('flow_packets_s').value,
+            flow_bytes_s: document.getElementById('flow_bytes_s').value,
+        };
+
+        const res = await fetch('/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+        const alertBox = document.getElementById('result-alert');
+        alertBox.classList.remove('danger', 'success');
+        alertBox.classList.add('show');
+
+        if (result.prediction === 'DDoS Attack') {
+            alertBox.classList.add('danger');
+            alertBox.textContent = 'DDoS ATTACK DETECTED! IP ' + result.source_ip + ' blocked.';
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            alertBox.classList.add('success');
+            alertBox.textContent = 'Normal Traffic - No threats detected.';
+        }
+    });
+
+    async function unblockIP(ip) {
+        if (!confirm('Unblock ' + ip + '?')) return;
+        const res = await fetch('/unblock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ip }) });
+        if ((await res.json()).success) location.reload();
+    }
+
+    async function resetAllIPs() {
+        if (!confirm('Unblock ALL IPs?')) return;
+        const res = await fetch('/unblock_all', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+        if ((await res.json()).success) location.reload();
+    }
+</script>
+{% endblock %}
